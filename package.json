@@ -2,17 +2,23 @@
   "name": "work-summary",
   "version": "1.0.0",
   "description": "基于 Git 提交记录自动生成工作总结的工具",
-  "main": "server.js",
+  "main": "main.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "electron:dev": "concurrently \"npm run electron:server\" \"wait-on http://localhost:3000 && electron .\"",
+    "electron:server": "cross-env ELECTRON_SERVER=true node server.js",
+    "electron:build": "electron-builder",
+    "electron:build:win": "electron-builder --win",
+    "electron:build:mac": "electron-builder --mac"
   },
   "keywords": [
     "git",
     "summary",
     "work-report",
     "claude",
-    "ai"
+    "ai",
+    "electron"
   ],
   "author": "",
   "license": "ISC",
@@ -23,5 +29,58 @@
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
     "simple-git": "^3.27.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.6",
+    "cross-env": "^7.0.3",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.15.3",
+    "wait-on": "^9.5.1"
+  },
+  "build": {
+    "appId": "com.worksummary.app",
+    "productName": "Work Summary",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "server.js",
+      "routes/**/*",
+      "services/**/*",
+      "public/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "public/icon.png"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "public/icon.png",
+      "category": "public.app-category.productivity"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }
