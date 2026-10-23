@@ -23,6 +23,7 @@ if not exist "node_modules\" (
 REM Start server
 echo [提示] 正在启动服务器...
 echo.
+start "" "http://localhost:3000"
 call npm start
 
 pause
