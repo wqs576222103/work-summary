@@ -33,7 +33,7 @@
   "devDependencies": {
     "concurrently": "^10.0.6",
     "cross-env": "^7.0.3",
-    "electron": "^45.0.0",
+    "electron": "^33.4.0",
     "electron-builder": "^26.15.3",
     "wait-on": "^9.5.1"
   },
@@ -57,9 +57,7 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ],
       "icon": "public/icon.png"
@@ -68,9 +66,7 @@
       "target": [
         {
           "target": "dmg",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ],
       "icon": "public/icon.png",
