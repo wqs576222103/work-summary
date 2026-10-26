@@ -5,7 +5,7 @@ let mainWindow;
 let httpServer;
 let serverPort;
 
-// Prevent two instances from fighting over port 3000
+// Prevent two instances from fighting over port 16888
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();

@@ -79,7 +79,7 @@
    - 替换 `ANTHROPIC_API_KEY=your_api_key_here` 为你的实际 Key
 
 3. **打开浏览器**
-   - 访问：http://localhost:3000
+   - 访问：http://localhost:16888
    - 服务器已经在运行！
 
 4. **开始生成**
@@ -100,6 +100,7 @@ npm start  # 重新启动
 ## 📊 技术架构
 
 ### 后端技术栈
+
 - **运行时**: Node.js
 - **Web 框架**: Express.js
 - **Git 库**: simple-git
@@ -107,17 +108,19 @@ npm start  # 重新启动
 - **环境配置**: dotenv
 
 ### 前端技术栈
+
 - **HTML5** - 页面结构
 - **CSS3** - 样式和动画
 - **原生 JavaScript** - 交互逻辑
 - **Fetch API** - HTTP 请求
 
 ### API 端点
-| 端点 | 方法 | 功能 |
-|------|------|------|
-| `/api/scan` | POST | 扫描目录获取项目列表 |
-| `/api/username` | POST | 获取仓库 Git 用户名 |
-| `/api/generate` | POST | 生成工作总结 |
+
+| 端点            | 方法 | 功能                 |
+| --------------- | ---- | -------------------- |
+| `/api/scan`     | POST | 扫描目录获取项目列表 |
+| `/api/username` | POST | 获取仓库 Git 用户名  |
+| `/api/generate` | POST | 生成工作总结         |
 
 ---
 
@@ -188,6 +191,7 @@ npm start  # 重新启动
 ### 常见问题解决
 
 **Q: 服务器启动失败？**
+
 ```bash
 # 检查 Node.js 版本
 node --version
@@ -199,12 +203,14 @@ npm install
 
 **Q: 端口被占用？**
 修改 `server.js` 中的 PORT 值：
+
 ```javascript
 const PORT = 3001; // 改为其他端口
 ```
 
 **Q: Git 命令执行失败？**
 确保 Git 已安装并可在全局使用：
+
 ```bash
 git --version
 ```
@@ -226,8 +232,9 @@ git --version
 **服务器已在运行！**
 
 现在只需：
+
 1. 配置好 `.env` 文件中的 API Key
-2. 打开浏览器访问 http://localhost:3000
+2. 打开浏览器访问 http://localhost:16888
 3. 开始生成你的第一个工作总结
 
 祝你使用愉快！🚀

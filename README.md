@@ -44,7 +44,7 @@ npm start
 4. 打开浏览器访问：
 
 ```
-http://localhost:3000
+http://localhost:16888
 ```
 
 ## 使用方法
