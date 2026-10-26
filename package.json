@@ -6,8 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "electron:dev": "concurrently \"npm run electron:server\" \"wait-on http://localhost:3000 && electron .\"",
-    "electron:server": "cross-env ELECTRON_SERVER=true node server.js",
+    "electron:dev": "cross-env DEBUG=1 electron .",
     "electron:build": "electron-builder",
     "electron:build:win": "electron-builder --win",
     "electron:build:mac": "electron-builder --mac"

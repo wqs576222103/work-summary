@@ -1,5 +1,6 @@
 const express = require("express");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const router = express.Router();
 
@@ -119,7 +120,10 @@ const getPromptText = async (req) => {
   const finalPromptText = promptText + extraNotesText;
 
   // Save prompt to a temp file for debugging
-  const tempFilePrompt = path.join(__dirname, "../temp_commits_prompt.txt");
+  // Packaged app runs from read-only app.asar, so write to system temp dir instead
+  const tempFilePrompt = __dirname.includes("app.asar")
+    ? path.join(os.tmpdir(), "temp_commits_prompt.txt")
+    : path.join(__dirname, "../temp_commits_prompt.txt");
   await fs.promises.writeFile(tempFilePrompt, finalPromptText, "utf-8");
 
   return { promptText: finalPromptText, allCommits };

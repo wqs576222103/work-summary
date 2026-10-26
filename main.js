@@ -1,10 +1,22 @@
 const { app, BrowserWindow, ipcMain, dialog } = require("electron");
 const path = require("path");
-const { spawn } = require("child_process");
 
 let mainWindow;
-let serverProcess;
-const PORT = 3000;
+let httpServer;
+let serverPort;
+
+// Prevent two instances from fighting over port 3000
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -20,7 +32,7 @@ function createWindow() {
     icon: path.join(__dirname, "public", "icon.png"),
   });
 
-  mainWindow.loadURL(`http://localhost:${PORT}`);
+  mainWindow.loadURL(`http://localhost:${serverPort}`);
 
   if (process.env.DEBUG) {
     mainWindow.webContents.openDevTools();
@@ -33,45 +45,17 @@ function createWindow() {
 
 function startServer() {
   return new Promise((resolve, reject) => {
-    serverProcess = spawn(
-      process.execPath,
-      [path.join(__dirname, "server.js")],
-      {
-        env: { ...process.env, ELECTRON_SERVER: "true" },
-        stdio: "pipe",
-      },
-    );
-
-    serverProcess.stdout.on("data", (data) => {
-      console.log(`Server: ${data}`);
-      if (
-        data.toString().includes(`Server running at http://localhost:${PORT}`)
-      ) {
-        resolve();
-      }
+    const serverApp = require("./server");
+    // Port 0 = let the OS pick a free port, avoiding conflicts entirely
+    httpServer = serverApp.listen(0, "127.0.0.1", () => {
+      serverPort = httpServer.address().port;
+      console.log(
+        `Server running at http://localhost:${serverPort} (Electron mode)`,
+      );
+      resolve();
     });
-
-    serverProcess.stderr.on("data", (data) => {
-      console.error(`Server error: ${data}`);
-    });
-
-    serverProcess.on("error", (err) => {
-      reject(err);
-    });
-
-    setTimeout(() => {
-      if (serverProcess && !serverProcess.killed) {
-        reject(new Error("Server startup timeout"));
-      }
-    }, 10000);
+    httpServer.on("error", reject);
   });
-}
-
-function killServer() {
-  if (serverProcess) {
-    serverProcess.kill();
-    serverProcess = null;
-  }
 }
 
 app.whenReady().then(async () => {
@@ -80,13 +64,13 @@ app.whenReady().then(async () => {
     createWindow();
   } catch (err) {
     console.error("Failed to start server:", err);
+    dialog.showErrorBox("启动失败", `无法启动本地服务：\n${err.message}`);
     app.quit();
   }
 });
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") {
-    killServer();
     app.quit();
   }
 });
@@ -98,7 +82,10 @@ app.on("activate", () => {
 });
 
 app.on("before-quit", () => {
-  killServer();
+  if (httpServer) {
+    httpServer.close();
+    httpServer = null;
+  }
 });
 
 ipcMain.handle("select-directory", async () => {
