@@ -388,6 +388,10 @@
     let discoveredRepos = [];
     let generatedResult = '';
 
+    // In Electron, the API server runs on a random port injected via preload;
+    // in browser mode this is empty and relative URLs are used as before
+    const API_BASE = (window.electronAPI && window.electronAPI.apiBase) || '';
+
     // Set default date range (last 7 days): start 00:00:00, end 23:59:59
     function setDefaultDates() {
       const endDate = new Date();
@@ -622,7 +626,7 @@
       showStatus(statusDiv, '正在扫描目录...', 'info');
 
       try {
-        const response = await fetch('/api/scan', {
+        const response = await fetch(`${API_BASE}/api/scan`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -726,7 +730,7 @@
       showStatus(document.getElementById('generateStatus'), '正在分析提交记录并生成总结...', 'info');
 
       try {
-        const response = await fetch('/api/generate', {
+        const response = await fetch(`${API_BASE}/api/generate`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'

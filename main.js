@@ -28,11 +28,15 @@ function createWindow() {
       preload: path.join(__dirname, "preload.js"),
       nodeIntegration: false,
       contextIsolation: true,
+      // Pass the dynamic API port to the preload script
+      additionalArguments: [`--server-port=${serverPort}`],
     },
     icon: path.join(__dirname, "public", "icon.png"),
   });
 
-  mainWindow.loadURL(`http://localhost:${serverPort}`);
+  // Load via file:// so the origin stays stable across launches,
+  // otherwise localStorage (input history/cache) is lost on every random port
+  mainWindow.loadFile(path.join(__dirname, "public", "index.html"));
 
   if (process.env.DEBUG) {
     mainWindow.webContents.openDevTools();
