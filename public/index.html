@@ -297,7 +297,10 @@
       <div class="form-section">
         <div class="form-group">
           <label for="rootPath">根目录路径：</label>
-          <input type="text" id="rootPath" list="rootPathHistory" placeholder="例如：D:\projects 或 /home/user/projects" autocomplete="off">
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="rootPath" list="rootPathHistory" placeholder="例如：D:\projects 或 /home/user/projects" autocomplete="off" style="flex: 1;">
+            <button type="button" onclick="browseRootPath()" id="browseBtn" style="white-space: nowrap; display: none;">浏览</button>
+          </div>
           <datalist id="rootPathHistory"></datalist>
         </div>
 
@@ -590,6 +593,24 @@
       renderRootPathHistory();
     }
 
+    async function browseRootPath() {
+      if (window.electronAPI && window.electronAPI.selectDirectory) {
+        try {
+          const paths = await window.electronAPI.selectDirectory();
+          if (paths && paths.length > 0) {
+            document.getElementById('rootPath').value = paths[0];
+          }
+        } catch (err) {
+          alert('选择目录失败：' + err.message);
+        }
+      }
+    }
+
+    // 只在 Electron 环境下显示浏览按钮
+    if (window.electronAPI && window.electronAPI.selectDirectory) {
+      document.getElementById('browseBtn').style.display = 'inline-block';
+    }
+
     function restoreFieldHistory() {
       ['branch', 'username', 'extraNotes'].forEach(key => {
         const history = getHistory(HISTORY_KEYS[key]);
@@ -602,6 +623,9 @@
     setDefaultDates();
     if (!restoreDateRange()) {
       restoreQuickRange();
+      if (!localStorage.getItem(QUICK_RANGE_KEY)) {
+        setQuickRange('weekly');
+      }
     }
     setRootPath();
     restoreFieldHistory();
