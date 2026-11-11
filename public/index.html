@@ -323,6 +323,7 @@
         <div class="quick-range">
           <span class="quick-range-label">日期快捷选择：</span>
           <button type="button" class="quick-btn" data-range="weekly" onclick="setQuickRange('weekly')">本周周报</button>
+          <button type="button" class="quick-btn" data-range="daily" onclick="setQuickRange('daily')">当天日报</button>
           <button type="button" class="quick-btn" data-range="today" onclick="setQuickRange('today')">当天</button>
           <button type="button" class="quick-btn" data-range="week" onclick="setQuickRange('week')">本周</button>
           <button type="button" class="quick-btn" data-range="month" onclick="setQuickRange('month')">本月</button>
@@ -418,7 +419,7 @@
     }
 
     const QUICK_RANGE_KEY = 'lastQuickRange';
-    const QUICK_RANGES = ['weekly', 'today', 'week', 'month', 'd3', 'd7', 'd30', 'custom'];
+    const QUICK_RANGES = ['weekly', 'daily', 'today', 'week', 'month', 'd3', 'd7', 'd30', 'custom'];
 
     function setQuickRange(range) {
       const end = new Date();
@@ -429,7 +430,13 @@
         let daysSinceFriday = (end.getDay() - 5 + 7) % 7;
         if (daysSinceFriday === 0) daysSinceFriday = 7;
         start.setDate(end.getDate() - daysSinceFriday);
-        start.setHours(16, 30, 0, 0);
+        start.setHours(16, 0, 0, 0);
+        end.setHours(16, 0, 0, 0);
+      } else if (range === 'daily') {
+        // 当天日报：昨天 16:00 到今天 16:00
+        start.setDate(end.getDate() - 1);
+        start.setHours(16, 0, 0, 0);
+        end.setHours(16, 0, 0, 0);
       } else {
         if (range === 'week') {
           const day = (end.getDay() + 6) % 7;
@@ -444,8 +451,8 @@
           start.setDate(end.getDate() - 29);
         }
         start.setHours(0, 0, 0, 0);
+        end.setHours(23, 59, 59, 0);
       }
-      end.setHours(23, 59, 59, 0);
 
       document.getElementById('startDate').value = formatDate(start);
       document.getElementById('endDate').value = formatDate(end);
@@ -629,6 +636,10 @@
     }
     setRootPath();
     restoreFieldHistory();
+
+    if (document.getElementById('rootPath').value.trim()) {
+      scanDirectory();
+    }
 
     ['startDate', 'endDate'].forEach(id => {
       document.getElementById(id).addEventListener('change', () => {
