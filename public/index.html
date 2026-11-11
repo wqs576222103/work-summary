@@ -426,7 +426,7 @@
       const start = new Date(end);
 
       if (range === 'weekly') {
-        // 本周周报：上周五 16:30 到当天；当天是周五则取上一个周五
+        // 本周周报：上周五 16:00 到当天；当天是周五则取上一个周五
         let daysSinceFriday = (end.getDay() - 5 + 7) % 7;
         if (daysSinceFriday === 0) daysSinceFriday = 7;
         start.setDate(end.getDate() - daysSinceFriday);
@@ -804,11 +804,32 @@
     }
 
     function copyResult() {
-      navigator.clipboard.writeText(generatedResult).then(() => {
-        alert('结果已复制到剪贴板');
-      }).catch(err => {
-        alert('复制失败：' + err.message);
-      });
+      const fallbackCopy = () => {
+        const textarea = document.createElement('textarea');
+        textarea.value = generatedResult;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(textarea);
+        if (ok) {
+          alert('结果已复制到剪贴板');
+        } else {
+          alert('复制失败，请手动复制');
+        }
+      };
+
+      if (navigator.clipboard && document.hasFocus()) {
+        navigator.clipboard.writeText(generatedResult).then(() => {
+          alert('结果已复制到剪贴板');
+        }).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
     }
 
     function downloadResult() {
