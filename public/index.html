@@ -310,8 +310,14 @@
 
         <div id="reposList" class="repos-list" style="display: none;">
           <h3 style="margin-bottom: 15px;">发现的项目 (<span id="selectedCount">0</span>/<span id="totalCount">0</span>)</h3>
-          <input type="text" id="repoSearch" placeholder="输入目录名进行筛选，如：api、admin" autocomplete="off"
-            oninput="filterRepos()" style="margin-bottom: 15px;">
+          <div class="search-wrap" style="position: relative; margin-bottom: 15px;">
+            <input type="text" id="repoSearch" placeholder="输入目录名进行筛选，如：api、admin" autocomplete="off"
+              oninput="filterRepos()" style="padding-right: 32px;">
+            <button type="button" id="repoSearchClear" class="search-clear" onclick="clearRepoSearch()"
+              style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+              border: none; background: #e0e0e0; color: #666; border-radius: 50%; width: 22px; height: 22px;
+              font-size: 16px; line-height: 1; cursor: pointer; padding: 0;">&times;</button>
+          </div>
           <div id="reposItems"></div>
           <div id="noMatchTip" class="status" style="display: none;">没有匹配的项目</div>
         </div>
@@ -684,6 +690,15 @@
 
         if (response.ok) {
           discoveredRepos = data.repos;
+          const rootChanged = localStorage.getItem(SCANNED_ROOT_KEY) !== rootPath;
+          if (rootChanged) {
+            try {
+              localStorage.removeItem(SELECTED_REPOS_KEY);
+            } catch (e) {}
+          }
+          try {
+            localStorage.setItem(SCANNED_ROOT_KEY, rootPath);
+          } catch (e) {}
           displayRepos(data.repos);
           addRootPathHistory(rootPath);
           showStatus(statusDiv, `发现 ${data.repos.length} 个项目`, 'success');
@@ -714,7 +729,7 @@
       selectBtnsDiv.style.display = 'block';
       document.getElementById('totalCount').textContent = repos.length;
       document.getElementById('repoSearch').value = '';
-      updateSelectedCount();
+      document.getElementById('repoSearchClear').style.display = 'none';
 
       reposItems.innerHTML = repos.map((repo, index) => `
                 <div class="repo-item" data-name="${escapeHtml(repo.toLowerCase())}">
@@ -722,11 +737,55 @@
                     <label for="repo_${index}">${escapeHtml(repo)}</label>
                 </div>
             `).join('');
+      applySelectedRepoCache();
+      updateSelectedCount();
       filterRepos();
     }
 
+    const SELECTED_REPOS_KEY = 'lastSelectedRepos';
+    const SCANNED_ROOT_KEY = 'lastScannedRootPath';
+
+    function getSelectedRepoCache() {
+      try {
+        const list = JSON.parse(localStorage.getItem(SELECTED_REPOS_KEY) || 'null');
+        return Array.isArray(list) ? list.filter(p => typeof p === 'string' && p) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveSelectedRepoCache() {
+      try {
+        const list = Array.from(document.querySelectorAll('#reposItems input[type="checkbox"]:checked'))
+          .map(cb => cb.value);
+        localStorage.setItem(SELECTED_REPOS_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function applySelectedRepoCache() {
+      const cached = getSelectedRepoCache();
+      if (!cached) return;
+
+      const selected = new Set(cached);
+      const checkboxes = document.querySelectorAll('#reposItems input[type="checkbox"]');
+      let matched = 0;
+      checkboxes.forEach(cb => {
+        const hit = selected.has(cb.value);
+        cb.checked = hit;
+        if (hit) matched++;
+      });
+
+      if (cached.length > 0 && matched === 0) {
+        checkboxes.forEach(cb => cb.checked = true);
+      }
+    }
+
     function filterRepos() {
-      const keyword = document.getElementById('repoSearch').value.trim().toLowerCase();
+      const input = document.getElementById('repoSearch');
+      const keyword = input.value.trim().toLowerCase();
+      const clearBtn = document.getElementById('repoSearchClear');
+      clearBtn.style.display = input.value ? 'block' : 'none';
+
       const items = document.querySelectorAll('#reposItems .repo-item');
       let visible = 0;
 
@@ -743,9 +802,17 @@
       }
     }
 
+    function clearRepoSearch() {
+      const input = document.getElementById('repoSearch');
+      input.value = '';
+      document.getElementById('repoSearchClear').style.display = 'none';
+      filterRepos();
+    }
+
     function updateSelectedCount() {
       const checkboxes = document.querySelectorAll('#reposItems input[type="checkbox"]:checked');
       document.getElementById('selectedCount').textContent = checkboxes.length;
+      saveSelectedRepoCache();
     }
 
     function selectAll() {
